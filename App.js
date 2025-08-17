@@ -1,47 +1,60 @@
-import React from "react";
-import { StyleSheet, SafeAreaView, Text } from "react-native";
+// App.js
+import React, { useState, useEffect } from "react";
+import { SafeAreaView, View, Text, TextInput, Button, StyleSheet } from "react-native";
 
-export default class App extends React.Component {
-  render() {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.h1}>Hello CodeSandbox</Text>
-        <Text style={styles.h2}>
-          Start editing to see some magic happen, even on your mobile device!
-        </Text>
-        <br />
-        <br />
-        <Text style={styles.paragraph}>
-          Open Expo on your mobile device with scanning the QR code in the
-          application log under the start tab.
-        </Text>
-      </SafeAreaView>
-    );
-  }
+export default function App() {
+  const [message, setMessage] = useState("");
+  const [name, setName] = useState("");
+
+  // Load message from Express GET route
+  useEffect(() => {
+    fetch("http://10.0.2.2:5000/") // Use 10.0.2.2 for Android emulator, localhost for iOS
+      .then(res => res.json())
+      .then(data => setMessage(data.message))
+      .catch(err => console.error(err));
+  }, []);
+
+  // Send POST request to Express
+  const sendName = async () => {
+    try {
+      const res = await fetch("http://10.0.2.2:5000/greet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      setMessage(data.message);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.title}>{message}</Text>
+
+      <View style={styles.box}>
+        <TextInput
+          placeholder="Enter your name"
+          style={styles.input}
+          value={name}
+          onChangeText={setName}
+        />
+        <Button title="Send to Server" onPress={sendName} />
+      </View>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    backgroundColor: "#ecf0f1",
+  container: { flex: 1, justifyContent: "center", alignItems: "center" },
+  title: { fontSize: 20, marginBottom: 20 },
+  box: { flexDirection: "row", alignItems: "center" },
+  input: {
+    borderWidth: 1,
+    borderColor: "gray",
     padding: 8,
-  },
-  paragraph: {
-    margin: 8,
-    fontSize: 16,
-    textAlign: "center",
-  },
-  h1: {
-    margin: 28,
-    fontSize: 36,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-  h2: {
-    margin: 16,
-    fontSize: 28,
-    fontWeight: "bold",
-    textAlign: "center",
+    marginRight: 10,
+    width: 150,
   },
 });
